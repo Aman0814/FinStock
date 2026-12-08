@@ -41,8 +41,8 @@ namespace api.Controllers
             return Ok(
                 new NewUserDto
                 {
-                    UserName = user.UserName,
-                    Email = user.Email,
+                    UserName = user.UserName!,
+                    Email = user.Email ?? string.Empty,
                     Token = _tokenService.CreateToken(user)
                 }
             );
@@ -62,6 +62,9 @@ namespace api.Controllers
                     Email = registerDto.Email
                 };
 
+                if (string.IsNullOrWhiteSpace(registerDto.Password))
+                    return BadRequest("Password is required.");
+
                 var createdUser = await _userManager.CreateAsync(appUser, registerDto.Password);
 
                 if (createdUser.Succeeded)
@@ -72,8 +75,8 @@ namespace api.Controllers
                         return Ok(
                             new NewUserDto
                             {
-                                UserName = appUser.UserName,
-                                Email = appUser.Email,
+                                UserName = appUser.UserName!,
+                                Email = appUser.Email ?? string.Empty,
                                 Token = _tokenService.CreateToken(appUser)
                             }
                         );

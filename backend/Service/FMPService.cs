@@ -22,14 +22,19 @@ namespace api.Service
         private const string SecDataBaseUrl = "https://data.sec.gov/";
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _config;
+        private readonly ILogger<FMPService> _logger;
         private static readonly SemaphoreSlim SecTickerCacheLock = new(1, 1);
         private static Dictionary<string, SecTicker>? _secTickerCache;
         private static DateTime _secTickerCacheExpiresAt;
 
-        public FMPService(HttpClient httpClient, IConfiguration config)
+        public FMPService(
+            HttpClient httpClient,
+            IConfiguration config,
+            ILogger<FMPService> logger)
         {
             _httpClient = httpClient;
             _config = config;
+            _logger = logger;
         }
 
         public async Task<JsonElement> SearchCompaniesAsync(string query)
@@ -649,8 +654,9 @@ namespace api.Service
                     await response.Content.ReadAsStreamAsync());
                 return document.RootElement.Clone();
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException error)
             {
+                _logger.LogError(error, "Failed to reach SEC endpoint {SecEndpoint}.", url);
                 throw new FMPApiException(502, "Could not reach the SEC data service.");
             }
             catch (System.Text.Json.JsonException)

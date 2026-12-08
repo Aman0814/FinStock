@@ -7,6 +7,11 @@ import axios from "axios";
 import { UserContext } from "./AuthContext";
 import { handleError } from "../Helpers/ErrorHandler";
 
+const initialToken = localStorage.getItem("token");
+if (initialToken) {
+  axios.defaults.headers.common["Authorization"] = `Bearer ${initialToken}`;
+}
+
 export const UserProvider = ({ children }) => {
   const navigate = useNavigate();
 
