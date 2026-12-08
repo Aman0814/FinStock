@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: finstocks-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__ApplyMigrations
+        value: "true"
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: JWT__SigningKey
+        sync: false
+      - key: JWT__Issuer
+        value: FinStocks.Api
+      - key: JWT__Audience
+        value: FinStocks.Client
+      - key: FMPKey
+        sync: false
+      - key: SECUserAgent
+        sync: false
+
+  - type: web
+    name: finstocks-frontend
+    runtime: static
+    rootDir: fin_frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: finstocks-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

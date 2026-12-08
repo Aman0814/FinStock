@@ -1,8 +1,9 @@
 
 import axios from "axios";
 import { handleError } from "../Helpers/ErrorHandler";
+import { API_BASE_URL } from "../config/api";
 
-const api = `${import.meta.env.VITE_API_URL || "http://localhost:5167"}/api/comment/`;
+const api = `${API_BASE_URL}/api/comment/`;
 
 export const commentPostAPI = async (title, content, symbol) => {
   try {

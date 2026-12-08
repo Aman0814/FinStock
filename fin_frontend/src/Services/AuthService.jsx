@@ -1,6 +1,7 @@
 import axios from "axios";
+import { API_BASE_URL } from "../config/api";
 
-const api = `${import.meta.env.VITE_API_URL || "http://localhost:5167"}/api/`;
+const api = `${API_BASE_URL}/api/`;
 
 export const loginAPI = async (username, password) => {
   return axios.post(api + "account/login", {

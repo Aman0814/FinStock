@@ -13,4 +13,4 @@ COPY --from=build /app/publish .
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 USER app
-ENTRYPOINT ["dotnet", "backend.dll"]
+ENTRYPOINT ["sh", "-c", "exec dotnet backend.dll --urls http://+:${PORT:-8080}"]

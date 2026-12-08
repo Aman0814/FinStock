@@ -1,8 +1,9 @@
 
 import axios from "axios";
 import { handleError } from "../Helpers/ErrorHandler";
+import { API_BASE_URL } from "../config/api";
 
-const api = `${import.meta.env.VITE_API_URL || "http://localhost:5167"}/api/portfolio/`;
+const api = `${API_BASE_URL}/api/portfolio/`;
 
 export const portfolioAddAPI = async (symbol) => {
   try {
